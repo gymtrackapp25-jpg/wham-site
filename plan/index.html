@@ -114,17 +114,19 @@
   .plan .n { font-weight: 600; }
   .plan .s { color: var(--accent); font-weight: 700; white-space: nowrap; }
   .by { color: var(--text-muted); margin: 0 0 1.4rem; }
+  .plan h2 { font-size: 1rem; margin: 1.3rem 0 0.2rem; text-align: left; }
+  .plan .when { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 0.3rem; }
 </style>
 </head>
 <body>
   <main class="card">
-    <p class="eyebrow">WHAM workout plan</p>
+    <p id="eyebrow" class="eyebrow">WHAM workout plan</p>
 
     <div id="valid" hidden>
       <h1 id="name">Loading&hellip;</h1>
       <p id="by" class="by" hidden></p>
       <p id="status" class="status" aria-live="polite"></p>
-      <div id="plan" class="plan" hidden><ul id="items"></ul></div>
+      <div id="plan" class="plan" hidden></div>
       <div class="actions">
         <a id="open" class="btn primary" href="#">Add to my plans in WHAM</a>
         <a id="store" class="btn" href="#">Get WHAM on the App Store</a>
@@ -166,6 +168,24 @@
     return it.sets + (it.sets === 1 ? " set" : " sets");
   }
 
+  // a split's days, Monday first (lib/planShare.ts weekdaysLabel)
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function whenLabel(wd) {
+    return (wd || []).filter(function (w) { return w >= 0 && w <= 6; })
+      .sort(function (a, b) { return (a + 6) % 7 - (b + 6) % 7; })
+      .map(function (w) { return DAYS[w]; }).join(" · ");
+  }
+  function list(items) {
+    var ul = document.createElement("ul");
+    (items || []).slice(0, 40).forEach(function (it) {
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.className = "n"; n.textContent = exName(it);
+      var s = document.createElement("span"); s.className = "s"; s.textContent = target(it);
+      li.appendChild(n); li.appendChild(s); ul.appendChild(li);
+    });
+    return ul;
+  }
+
   (function () {
     var code = normaliseCode(new URLSearchParams(location.search).get("c"));
     document.getElementById("store").href = APP_STORE_URL;
@@ -194,14 +214,23 @@
         name.textContent = row.name;
         document.title = row.name + " · WHAM plan";
         if (row.handle) { var by = document.getElementById("by"); by.textContent = "from @" + row.handle; by.hidden = false; }
-        var ul = document.getElementById("items");
-        (row.items || []).slice(0, 40).forEach(function (it) {
-          var li = document.createElement("li");
-          var n = document.createElement("span"); n.className = "n"; n.textContent = exName(it);
-          var s = document.createElement("span"); s.className = "s"; s.textContent = target(it);
-          li.appendChild(n); li.appendChild(s); ul.appendChild(li);
-        });
-        document.getElementById("plan").hidden = false;
+        var box = document.getElementById("plan");
+        var split = row.split && Array.isArray(row.split.days) && row.split.days.length ? row.split : null;
+        if (split) {
+          // a split (0154): each day with its exercises
+          document.getElementById("eyebrow").textContent = "WHAM workout split";
+          document.getElementById("open").textContent = "Add to my splits in WHAM";
+          document.title = row.name + " · WHAM split";
+          split.days.slice(0, 14).forEach(function (d) {
+            var h = document.createElement("h2"); h.textContent = String(d.name || ""); box.appendChild(h);
+            var when = split.mode === "weekday" ? whenLabel(d.weekdays) : "";
+            if (when) { var w = document.createElement("p"); w.className = "when"; w.textContent = when; box.appendChild(w); }
+            box.appendChild(list(d.items));
+          });
+        } else {
+          box.appendChild(list(row.items));
+        }
+        box.hidden = false;
       })
       .catch(function () {
         status.textContent = "Couldn’t reach WHAM just now — the button still opens the plan in the app.";
