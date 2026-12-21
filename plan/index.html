@@ -114,6 +114,9 @@
   .plan .n { font-weight: 600; }
   .plan .s { color: var(--accent); font-weight: 700; white-space: nowrap; }
   .by { color: var(--text-muted); margin: 0 0 1.4rem; }
+  .plan .n small { display: block; font-weight: 500; font-size: 0.82rem; color: var(--text-muted); }
+  .plan li.g { border-left: 2px solid var(--accent); padding-left: 12px; }
+  .plan li.head { color: var(--accent); font-weight: 700; font-size: 0.86rem; padding-bottom: 0; border-bottom: 0; }
   .plan h2 { font-size: 1rem; margin: 1.3rem 0 0.2rem; text-align: left; }
   .plan .when { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 0.3rem; }
 </style>
@@ -161,6 +164,26 @@
     var e = String(it.eq || "");
     return e.charAt(0).toUpperCase() + e.slice(1).replace(/[-_]/g, " ");
   }
+  // done together: neighbours with the same group id (lib/planGroups.ts)
+  function groupHead(items, i) {
+    var id = items[i].group;
+    if (!id || (items[i - 1] && items[i - 1].group === id)) return "";
+    var n = 1, rounds = items[i].sets, rest = items[i].roundRest;
+    while (items[i + n] && items[i + n].group === id) { rounds = Math.max(rounds, items[i + n].sets); n++; }
+    if (n < 2) return "";
+    return (n === 2 ? "Superset" : "Round of " + n) + " · " + rounds + (rounds === 1 ? " round" : " rounds") + (rest != null ? " · " + Number(rest) + " s rest" : "");
+  }
+  function grouped(items, i) {
+    var id = items[i].group;
+    return !!id && ((items[i - 1] && items[i - 1].group === id) || (items[i + 1] && items[i + 1].group === id));
+  }
+  function howText(it) {
+    var h = it.how;
+    if (!h) return "";
+    if (h.kind === "negatives") return "Negatives, " + Number(h.down) + " s down";
+    if (h.kind === "tempo") return "Tempo, " + Number(h.down) + " s down, " + Number(h.up) + " s up";
+    return h.kind === "dropset" ? "Dropset on the last set" : "";
+  }
   function target(it) {
     if (it.targetMin) return it.sets + " × " + it.targetMin + " min";
     if (it.targetM) return it.sets + " × " + it.targetM + " m";
@@ -177,9 +200,18 @@
   }
   function list(items) {
     var ul = document.createElement("ul");
-    (items || []).slice(0, 40).forEach(function (it) {
+    items = (items || []).slice(0, 40);
+    items.forEach(function (it, i) {
+      var head = groupHead(items, i);
+      if (head) {
+        var h = document.createElement("li"); h.className = "g head"; h.textContent = head;
+        ul.appendChild(h);
+      }
       var li = document.createElement("li");
+      if (grouped(items, i)) li.className = "g";
       var n = document.createElement("span"); n.className = "n"; n.textContent = exName(it);
+      var how = howText(it);
+      if (how) { var sm = document.createElement("small"); sm.textContent = how; n.appendChild(sm); }
       var s = document.createElement("span"); s.className = "s"; s.textContent = target(it);
       li.appendChild(n); li.appendChild(s); ul.appendChild(li);
     });
