@@ -231,7 +231,7 @@
 <div class="page">
   <div class="eyebrow">WHAM</div>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated November 19, 2026</p>
+  <p class="updated">Last updated December 27, 2026</p>
 
   <dl class="meta-panel">
     <dt>Data controller</dt>
@@ -278,9 +278,13 @@
 
       <h3>Health &amp; fitness data (optional, Apple Health)</h3>
       <ul>
-        <li>If you choose to connect Apple Health (a separate, explicit permission prompt — off by default), we read your heart rate and active energy (calories) for the duration of a logged workout, to enrich your post-workout recap with real numbers instead of an estimate.</li>
-        <li>This is read-only: we never write anything back to Apple Health.</li>
-        <li>This data stays on your device — it's stored locally alongside your workout and is never sent to our servers or any third party.</li>
+        <li>Apple Health is off until you connect it, through Apple's own permission screen, where you choose what WHAM may read.</li>
+        <li><strong>What we read:</strong> your heart rate and active energy (calories) during a workout, for your recap; your steps, for your Gym Personality; workouts such as runs and rides with their distance, for cardio pacts; and the protein, carbs and calories you've logged in other apps, for your daily targets and food pacts.</li>
+        <li><strong>Your body weight</strong>, only if you turn on "Use my weight from Apple Health". It is then used like a weight you type in: saved to your account for your progress and for the bodyweight rankings, which never show the weight itself, and shared with AI Coach if you use it.</li>
+        <li><strong>What we save to Apple Health:</strong> each finished gym session, as a strength workout with its calories. You can turn this off in Settings.</li>
+        <li><strong>What stays on your phone:</strong> your heart rate and step count.</li>
+        <li><strong>What can leave your phone:</strong> your body weight, as above; the distance, protein or calorie figure for a day in a pact you've joined, which the people in that pact can see; and a workout's calories if you share that workout.</li>
+        <li>We never use Apple Health data for advertising, and never sell it.</li>
         <li>If you don't connect Apple Health, calories are estimated from your bodyweight and workout duration instead.</li>
       </ul>
 
@@ -307,7 +311,8 @@
       <h3>Voice input (optional)</h3>
       <ul>
         <li>If you tap the mic to log a set by voice, WHAM uses iOS's built-in Speech Recognition. Depending on your device and settings, iOS may process that audio on-device or send it to Apple's own servers for transcription — that's governed by Apple's own privacy practices, not ours.</li>
-        <li>WHAM itself never stores or transmits your raw voice audio anywhere. We only use the transcribed text, locally, to fill in a set's weight and reps.</li>
+        <li>If you film a clip with WHAM's camera, the microphone records its sound as part of the video. You can turn the sound off on the camera screen, and the clip goes only where you post or save it.</li>
+        <li>When you log by voice, WHAM itself never stores or transmits your raw voice audio anywhere. We only use the transcribed text, locally, to fill in a set's weight and reps.</li>
       </ul>
 
       <h3>Social and friend data</h3>
@@ -345,7 +350,7 @@
       <h2><span class="num">02</span> What we do not do</h2>
       <ul>
         <li>We never track your location in the background or ask for "Always" location access — see <a href="#collect">Location</a> above for the one-time, on-demand lookup we do use.</li>
-        <li>We do not collect Apple Health data unless you explicitly connect it, and even then only heart rate and active energy for your logged workouts, kept on your device only — nothing else from Health is read or written, and none of it is sent to us or anyone else.</li>
+        <li>We do not read Apple Health data unless you connect it, and we use it only for the features described in <a href="#collect">Health &amp; fitness data</a>.</li>
         <li>We do not sell your data to third parties.</li>
         <li>As of this version, WHAM shows no ads and shares no data with any ad network — see <a href="#subscriptions">Subscriptions and Advertising</a> for what's planned.</li>
         <li>Our analytics and crash reporting (see <a href="#collect">Diagnostics and product analytics</a>) never receive your email, real name, or any Apple Health data — by construction, not just policy: the code that talks to those tools doesn't accept those fields as input.</li>
@@ -362,8 +367,9 @@
       <p>WHAM uses the following third-party service providers to operate:</p>
       <ul>
         <li>Supabase (database, authentication, file storage)</li>
-        <li>Apple HealthKit (only if you explicitly connect it — data is read directly from your device, not from an Apple server, and stays on your device)</li>
+        <li>Apple HealthKit (only if you explicitly connect it — data is read directly from your device, not from an Apple server; see <a href="#collect">Health &amp; fitness data</a> for what can leave it)</li>
         <li>Apple Speech Recognition (only if you use voice logging — processes your spoken words into text per Apple's own privacy practices; see <a href="#collect">Voice input</a>)</li>
+        <li>Anthropic (only if you use AI Coach, or ask WHAM to read a plan from text or a video — your training numbers, goal, and your sex and bodyweight if saved, or the plan's words and pictures, are sent to its Claude model; no name, email or account details)</li>
         <li>Giphy (powers GIF search/sharing in the social feed — search terms you enter are sent to Giphy to return results; no account or personal identifiers are sent alongside them)</li>
         <li>Sentry (crash and error reporting; see <a href="#collect">Diagnostics and product analytics</a>)</li>
         <li>PostHog (product usage analytics; see <a href="#collect">Diagnostics and product analytics</a>)</li>
